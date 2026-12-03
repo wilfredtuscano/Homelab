@@ -5,6 +5,8 @@ services:
     networks:
       pihole_net:
         ipv4_address: 10.55.0.2
+    volumes:
+      - "./unbound/a-records.conf:/opt/unbound/etc/unbound/a-records.conf:ro"
     restart: unless-stopped
 
   pihole:
