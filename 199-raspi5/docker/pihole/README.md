@@ -22,8 +22,18 @@ Unbound listens on `10.55.0.2:53` inside the `pihole_net` Docker network only â€
 | Path | Purpose |
 |------|---------|
 | `etc-pihole/` | Pi-hole config, blocklists, custom DNS entries â€” persisted across restarts |
+| `unbound/a-records.conf` | Mounted read-only over the image's file of the same name, which `unbound.conf` includes inside `server:`. Holds local Unbound settings (currently `private-domain: "plex.direct"`) |
 
-The `mvance/unbound-rpi` image ships a complete working config (DNSSEC on, root hints, sane caching) baked into the image. No external mount needed.
+The `mvance/unbound-rpi` image ships a complete working config (DNSSEC on, root hints, sane caching) and generates `unbound.conf` at startup, so local changes go in the mounted include file rather than in `unbound.conf`. The image has `remote-control` disabled: apply a change with `docker compose up -d unbound` (recreates the container, a few seconds of DNS outage).
+
+### Rebind protection and plex.direct
+
+The image config sets `private-address` for `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `169.254.0.0/16`, so Unbound drops public answers that point at LAN IPs. Plex's secure local connections use public names like `192-168-1-203.<server-id>.plex.direct` that resolve to the server's LAN IP. Without the `private-domain` exemption those lookups return no answer, and newer Plex clients fall back to the Plex relay (shown as "Indirect", about 1 to 2 Mbps) instead of streaming locally.
+
+```bash
+# Should return 192.168.1.203
+nslookup 192-168-1-203.<server-id>.plex.direct 192.168.1.199
+```
 
 ## Notes
 
