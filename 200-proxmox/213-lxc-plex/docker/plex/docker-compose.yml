@@ -13,6 +13,7 @@ services:
       - VERSION=docker
     volumes:
       - ./config:/config
+      - ./plex-temp:/run/plex-temp
       - /mnt/nfs/media/plex-data/Media:/config/Library/Application Support/Plex Media Server/Media
       - /mnt/nfs/media/plex-data/Cache:/config/Library/Application Support/Plex Media Server/Cache
       - /mnt/nfs/media/Movies:/movies
